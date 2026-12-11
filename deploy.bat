@@ -10,6 +10,7 @@ if errorlevel 1 (
 )
 
 if not exist .git git init -b main >nul
+git config core.autocrlf false
 
 for /f "delims=" %%i in ('git config user.email') do set GITMAIL=%%i
 if "!GITMAIL!"=="" (
@@ -50,6 +51,12 @@ git remote add origin !URL!
 
 :push
 git push -u origin main
+if not errorlevel 1 goto done
+echo.
+echo The GitHub repository is not empty - it has files that are not in this folder.
+set /p FORCE=Overwrite them with this project? Type y to confirm: 
+if /i not "!FORCE!"=="y" goto fail
+git push -u origin main --force
 if errorlevel 1 goto fail
 
 :done
