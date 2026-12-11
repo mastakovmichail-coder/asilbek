@@ -1,0 +1,8 @@
+{
+  "appId": "com.telefon.app",
+  "appName": "Телефон",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
