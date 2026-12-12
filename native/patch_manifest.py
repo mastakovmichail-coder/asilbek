@@ -4,7 +4,7 @@ P = 'android/app/src/main/AndroidManifest.xml'
 s = open(P, encoding='utf-8').read()
 
 perms = ['CALL_PHONE', 'READ_CONTACTS', 'WRITE_CONTACTS', 'READ_CALL_LOG', 'READ_PHONE_STATE',
-         'ANSWER_PHONE_CALLS', 'POST_NOTIFICATIONS', 'USE_FULL_SCREEN_INTENT']
+         'ANSWER_PHONE_CALLS', 'POST_NOTIFICATIONS', 'USE_FULL_SCREEN_INTENT', 'WAKE_LOCK', 'REQUEST_INSTALL_PACKAGES', 'REQUEST_IGNORE_BATTERY_OPTIMIZATIONS']
 ins = ''.join('    <uses-permission android:name="android.permission.%s" />\n' % p for p in perms)
 s, n = re.subn(r'(<manifest[^>]*>\s*)', lambda m: m.group(1) + ins, s, count=1)
 assert n, 'manifest tag not found'

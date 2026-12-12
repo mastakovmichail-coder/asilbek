@@ -12,6 +12,7 @@ import android.graphics.drawable.Icon;
 import android.net.Uri;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.PowerManager;
 import android.provider.ContactsContract;
 import android.telecom.Call;
 import android.telecom.CallAudioState;
@@ -119,6 +120,19 @@ public class PhoneInCallService extends InCallService {
         return new Notification.Action.Builder(Icon.createWithResource(this, icon), title, pi).build();
     }
 
+    private PowerManager.WakeLock wl;
+
+    @SuppressWarnings("deprecation")
+    private void wake() {
+        try {
+            PowerManager pm = getSystemService(PowerManager.class);
+            if (wl != null && wl.isHeld()) wl.release();
+            wl = pm.newWakeLock(PowerManager.SCREEN_BRIGHT_WAKE_LOCK | PowerManager.ACQUIRE_CAUSES_WAKEUP
+                    | PowerManager.ON_AFTER_RELEASE, "telefon:ring");
+            wl.acquire(20000);
+        } catch (Exception ignored) { }
+    }
+
     private String lookup(String num) {
         if (num == null || num.isEmpty()) return "Скрытый номер";
         if (checkSelfPermission(Manifest.permission.READ_CONTACTS) != PackageManager.PERMISSION_GRANTED) return num;
@@ -150,6 +164,7 @@ public class PhoneInCallService extends InCallService {
                 .setOngoing(true)
                 .setContentIntent(open);
         if (ring) {
+            wake();
             b.setFullScreenIntent(open, true);
             b.addAction(action("Ответить", "ANSWER", 1, android.R.drawable.ic_menu_call));
             b.addAction(action("Отклонить", "DECLINE", 2, android.R.drawable.ic_menu_close_clear_cancel));

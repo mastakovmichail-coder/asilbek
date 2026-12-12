@@ -3,61 +3,103 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Телефон</title>
 <meta name="claude:search" content="A phone dialer app in a black and white dot-matrix style: recent and missed calls, pull-up keypad, contacts with letter sections, settings, demo outgoing and incoming call screens with dot-matrix wave transitions, sliding segmented controls, dot toggles, flickering digits and a dotted equalizer. Interface in Russian.">
-<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@400;700;900&family=Manrope:wght@500;700;800&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#000;--sheet:#0c0c0c;--ink:#fff;--mute:#8d8d8d;--line:#5a5a5a;--red:#ff4b4b;color-scheme:dark}
-@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f4f4f2;--sheet:#fff;--ink:#000;--mute:#686868;--line:#aaa;--red:#d71921;color-scheme:light}}
-:root[data-theme="light"]{--bg:#f4f4f2;--sheet:#fff;--ink:#000;--mute:#686868;--line:#aaa;--red:#d71921;color-scheme:light}
+:root{--bg:#000;--sheet:#0b0b0b;--card:#0e0e0e;--ink:#fff;--mute:#8d8d8d;--line:#474747;--dim:#181818;--red:#ff4b4b;color-scheme:dark}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f1ee;--sheet:#fff;--card:#fafaf8;--ink:#000;--mute:#686868;--line:#b4b4af;--dim:#e2e2de;--red:#d71921;color-scheme:light}}
+:root[data-theme="light"]{--bg:#f1f1ee;--sheet:#fff;--card:#fafaf8;--ink:#000;--mute:#686868;--line:#b4b4af;--dim:#e2e2de;--red:#d71921;color-scheme:light}
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:inherit;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{background:var(--bg);color:var(--ink);font:500 14px Manrope,system-ui,sans-serif}
+body{background:radial-gradient(var(--dim) 1.1px,transparent 1.4px) 0 0/14px 14px var(--bg);color:var(--ink);font:500 14px Manrope,system-ui,sans-serif}
 #app{max-width:420px;height:100%;min-height:560px;margin:auto;position:relative;overflow:hidden}
 button,input,a{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-decoration:none}
 :focus-visible{outline:2px solid var(--red)}
-#view{height:100%;overflow:auto;padding:14px 18px 100px}
-.top{display:flex;justify-content:flex-end;gap:8px;min-height:40px}
-.o{border:1.5px solid var(--ink);border-radius:30px;min-width:40px;height:40px;padding:0 14px;display:inline-flex;align-items:center;justify-content:center;transition:transform .15s}
-button:active{transform:scale(.93)}
+#view{height:100%;overflow:auto;padding:10px 18px 118px;scrollbar-width:none}
+#view::-webkit-scrollbar{display:none}
+.lbl{font:700 10px/1 'Space Mono',ui-monospace,monospace;letter-spacing:.16em;color:var(--mute);text-transform:uppercase}
+.top{display:flex;justify-content:space-between;align-items:center;min-height:46px}
+.top .lbl{display:flex;align-items:center;gap:8px;color:var(--ink)}
+.top .lbl::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--red);animation:pulse 1.6s ease-in-out infinite}
+.acts{display:flex;gap:8px}
+.o{border:1.5px solid var(--ink);border-radius:30px;min-width:42px;height:42px;padding:0 16px;display:inline-flex;align-items:center;justify-content:center;gap:8px;font-weight:700;transition:transform .15s,background .2s,color .2s}
+.sq{width:42px;padding:0}
+button:active{transform:scale(.94)}
 .on{background:var(--ink)!important;color:var(--bg)!important}
-h1{font-size:30px;font-weight:800;margin:14px 0}
-.seg{display:flex;border:1.5px solid var(--ink);border-radius:30px;padding:3px;position:relative}
+h1{font:800 36px/1.05 Doto,Manrope,sans-serif;letter-spacing:.01em;margin:16px 0 14px}
+.seg{display:flex;border:1.5px solid var(--ink);border-radius:30px;padding:3px;position:relative;background:var(--bg)}
 .seg .ind{position:absolute;left:3px;top:3px;bottom:3px;width:calc((100% - 6px)/2);background:var(--ink);border-radius:30px;transition:transform .5s cubic-bezier(.2,1.35,.35,1),opacity .3s;pointer-events:none}
-.seg button{position:relative;z-index:1;flex:1;padding:8px 0;border-radius:30px;font-weight:700;transition:color .3s}
+.seg button{position:relative;z-index:1;flex:1;padding:10px 0;border-radius:30px;font-weight:700;transition:color .3s}
 .seg button.on{background:none!important;color:var(--bg)!important}
-.row{display:flex;align-items:center;gap:12px;padding:11px 2px;border-bottom:1.5px dotted var(--line);animation:in .4s backwards}
+.hero{border:1.5px dashed var(--line);border-radius:30px;padding:18px 16px 14px;margin:2px 0 16px;background:var(--card);display:flex;flex-direction:column;align-items:center;gap:14px}
+.hero #clk{display:flex;justify-content:center;width:100%}
+.hero .meta{display:flex;gap:18px;align-items:center}
+.hero .r{color:var(--red)}
+.row{display:flex;align-items:center;gap:14px;padding:12px 2px;border-bottom:1.5px dotted var(--line);animation:in .4s backwards;transition:transform .2s}
+.row:active{transform:scale(.97)}
 @keyframes in{from{opacity:0;transform:translateY(16px)}}
-.row .m{flex:1;text-align:left;min-width:0;overflow:hidden}
-.row b{display:block;font-size:15px}.sub{color:var(--mute);font-size:12px}
-.miss b,.miss>span{color:var(--red)}
-.i{width:28px;height:28px;border-radius:50%;border:1.5px solid var(--line);flex:none}
-.card{border:1.5px dashed var(--line);border-radius:22px;padding:22px;text-align:center;margin-top:14px}
-.card svg{animation:idle 1.6s steps(1) infinite}
+.row .m{flex:1;text-align:left;min-width:0;overflow:hidden;display:block}
+.row b{display:block;font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sub{font:400 11px 'Space Mono',ui-monospace,monospace;color:var(--mute);letter-spacing:.02em}
+.row .sub{display:block;margin-top:4px}
+.dir{font-style:normal;margin-right:5px;color:var(--ink)}
+.miss b,.miss .dir{color:var(--red)}
+.av{width:46px;height:46px;border-radius:50%;border:1.5px dashed var(--line);display:grid;place-items:center;flex:none;position:relative}
+.av svg{width:28px;height:28px}
+.miss .av{border-color:var(--red);color:var(--red)}
+.miss .av::after{content:'';position:absolute;right:-2px;top:-2px;width:10px;height:10px;border-radius:50%;background:var(--red);animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(.45);opacity:.35}}
+.i{width:30px;height:30px;border-radius:50%;border:1.5px solid var(--line);flex:none;font:700 12px 'Space Mono',monospace;color:var(--mute)}
+.card{border:1.5px dashed var(--line);border-radius:26px;padding:24px;text-align:center;margin-top:14px;background:var(--card)}
+.card svg{animation:idle 1.6s steps(1) infinite;margin-bottom:12px}
 @keyframes idle{0%,100%{opacity:1}50%{opacity:.25}}
+.sec{display:flex;align-items:center;gap:12px;margin:20px 0 0;font:800 22px/1 Doto,Manrope,sans-serif}
+.sec::after{content:'';flex:1;border-top:1.5px dotted var(--line)}
 nav{position:absolute;left:18px;right:18px;bottom:14px;display:flex;gap:10px;z-index:3}
-nav .seg{flex:1;background:var(--bg)}
-#dots{width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:22px;letter-spacing:-2px}
-#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border:1.5px dashed var(--line);border-radius:30px 30px 0 0;padding:12px 18px 80px;transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility .45s;z-index:2}
+nav::before{content:'';position:absolute;left:-18px;right:-18px;bottom:-14px;top:-30px;background:linear-gradient(transparent,var(--bg) 45%);z-index:-1;pointer-events:none}
+nav .seg{flex:1}
+#dots{width:54px;height:54px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;transition:transform .35s cubic-bezier(.2,1.5,.4,1)}
+#dots svg{width:24px;height:24px}
+#sheet.open~nav #dots{transform:rotate(90deg)}
+#sheet.open~nav::before{opacity:0}
+nav::before{transition:opacity .3s}
+#sheet{position:absolute;left:0;right:0;bottom:0;background:var(--sheet);border:1.5px dashed var(--line);border-bottom:0;border-radius:32px 32px 0 0;padding:10px 18px 86px;transform:translateY(105%);visibility:hidden;transition:transform .45s cubic-bezier(.2,.9,.2,1),visibility .45s;z-index:2}
 #sheet.open{transform:none;visibility:visible}
-#num{height:44px;display:flex;justify-content:center;align-items:center}
-.pad{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:2px}
-.pad button{width:86px;height:min(54px,7.6vh);border-radius:30px;font-size:22px;font-weight:800;line-height:1}
-.pad button small{display:block;font-size:9px;color:var(--mute);margin-top:2px}
+.grab{display:block;width:48px;height:4px;margin:0 auto 4px;background:radial-gradient(var(--mute) 1.4px,transparent 1.7px) 0 0/8px 4px}
+#num{height:66px;display:flex;justify-content:center;align-items:center}
+.pad{display:grid;grid-template-columns:repeat(3,1fr);justify-items:center;gap:8px 0}
+.pad button{width:80px;height:min(58px,7.2vh);border-radius:30px;background:var(--dim);font:800 26px/1 Doto,Manrope,sans-serif;transition:background .15s,color .15s,transform .15s}
+.pad button small{display:block;font:700 8px 'Space Mono',monospace;letter-spacing:.14em;color:var(--mute);margin-top:3px}
 .pad button:active{background:var(--ink);color:var(--bg)}
-input{width:100%;border:1.5px solid var(--line);border-radius:30px;padding:11px 16px;margin-bottom:8px;cursor:text}
-.full{width:100%;margin-top:10px}
+.pad button:active small{color:var(--bg)}
+.ctl{display:flex;align-items:center;gap:10px;margin-top:14px}
+#go{flex:1;height:56px;font-size:16px;font-weight:800}
+#save,#del{width:56px;height:56px;padding:0;flex:none}
+input{width:100%;border:1.5px solid var(--line);border-radius:20px;padding:15px 18px;margin-bottom:10px;cursor:text;background:var(--card);font-size:16px;transition:border-color .2s}
+input:focus{border-color:var(--ink);outline:0}
+.full{width:100%;margin-top:8px}
+.set{height:54px;border-radius:20px;background:var(--card);border-color:var(--line);justify-content:space-between;padding:0 18px;text-align:left}
+.grp{margin:22px 0 2px}
+.banner{text-align:left;padding:16px 18px;margin:2px 0 8px;animation:in .45s backwards}
+.banner p{margin-bottom:12px;color:var(--mute);line-height:1.4}
 #call,#splash{position:absolute;inset:0;background:var(--bg);z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
-#call{justify-content:flex-start;gap:6px;padding:44px 14px 22px;overflow:hidden;clip-path:circle(0 at 50% 85%);visibility:hidden;transition:clip-path .6s,visibility .6s}
+#call{justify-content:flex-start;gap:4px;padding:30px 14px 22px;overflow:hidden;clip-path:circle(0 at 50% 85%);visibility:hidden;transition:clip-path .6s,visibility .6s}
 #call.open{clip-path:circle(150% at 50% 85%);visibility:visible}
 #call>*{position:relative}
 #call>#orb{position:absolute;inset:0;width:100%;height:100%}
-#cn{font-size:clamp(24px,7.6vw,31px);font-weight:700;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
-#time{display:flex;align-items:center;gap:10px;height:24px}
-.hd{border:1.5px solid;border-radius:5px;font-size:10px;font-weight:800;padding:0 4px}
-#note{margin-top:auto;min-height:40px;color:var(--mute)}
-#ctl{display:grid;grid-template-columns:repeat(3,1fr);width:100%;row-gap:min(18px,2.4vh)}
-.cb{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--mute);min-width:0}
-.cb i{width:min(78px,11vh);aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;transition:background .25s,border-radius .25s}
+#ctag{height:14px}
+#cav{width:104px;height:104px;margin:14px 0 8px;border-radius:50%;border:1.5px dashed var(--line);background:var(--bg);display:grid;place-items:center;flex:none}
+#cav svg{width:62px;height:62px}
+#call.ringing #cav{animation:bob 1.3s ease-in-out infinite}
+@keyframes bob{50%{transform:scale(1.07)}}
+@media(max-height:720px){#cav{width:84px;height:84px;margin:8px 0 4px}#cav svg{width:50px;height:50px}}
+#cn{font-size:clamp(26px,8vw,34px);font-weight:800;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+#time{display:flex;align-items:center;gap:10px;height:26px;margin-top:2px}
+.hd{border:1.5px solid;border-radius:5px;font:700 10px 'Space Mono',monospace;padding:1px 4px}
+#note{margin-top:auto;min-height:40px;color:var(--mute);font:400 11px 'Space Mono',monospace;display:flex;align-items:center}
+#ctl{display:grid;grid-template-columns:repeat(3,1fr);width:100%;row-gap:min(16px,2.2vh)}
+.cb{display:flex;flex-direction:column;align-items:center;gap:7px;font:700 10px 'Space Mono',monospace;letter-spacing:.06em;text-transform:uppercase;color:var(--mute);min-width:0}
+.cb i{width:min(76px,10.5vh);aspect-ratio:1;border-radius:50%;border:1.5px dashed var(--line);background:var(--bg);color:var(--ink);display:grid;place-items:center;transition:background .25s,border-radius .25s}
 .cb.act i{background:var(--ink);color:var(--bg);border-style:solid;border-radius:32%}
 .cb.red{background:none;color:var(--mute)}.cb.red i{background:var(--red);color:#fff;border:0}
 .red{background:var(--red);border-color:var(--red);color:#fff}
@@ -67,59 +109,44 @@ input{width:100%;border:1.5px solid var(--line);border-radius:30px;padding:11px 
 #splash circle{animation:blink .9s infinite alternate}
 @keyframes blink{from{opacity:.15}}
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition:none!important}#fx{display:none}}
-#view>h1,#view>.seg,#clk{animation:in .45s cubic-bezier(.2,1.4,.4,1) backwards}
-#clk{display:flex;justify-content:center;padding:18px 0;margin-top:10px;border:1.5px dashed var(--line);border-radius:26px}
-.av{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--line);display:grid;place-items:center;font-weight:800;font-size:16px;flex:none;position:relative}
-.row{transition:transform .2s}.row:active{transform:scale(.97)}
-.miss .av{border:1.5px dashed var(--red)}
-.miss .av::after{content:'';position:absolute;right:-2px;top:-2px;width:9px;height:9px;border-radius:50%;background:var(--red);animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{50%{transform:scale(.45);opacity:.35}}
+#view>h1,#view>.seg,.hero,.set,.grp{animation:in .45s cubic-bezier(.2,1.4,.4,1) backwards}
 #sheet.open #pad button{animation:key .45s cubic-bezier(.2,1.5,.4,1) backwards;animation-delay:calc(var(--i)*25ms)}
 @keyframes key{from{opacity:0;transform:translateY(22px) scale(.5)}}
 #dots,.o.on{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.82)}}
-#dots{transition:transform .35s}#sheet.open~nav #dots{transform:rotate(90deg)}
 .tap{position:absolute;width:90px;height:90px;margin:-45px;border-radius:50%;border:4px dotted var(--ink);pointer-events:none;z-index:8;animation:tap .55s ease-out forwards}
 @keyframes tap{from{transform:scale(.2);opacity:.9}to{transform:scale(1.4) rotate(60deg);opacity:0}}
 #ctl.enter>*{animation:key .55s cubic-bezier(.2,1.5,.4,1) backwards}
 #ctl.enter>:nth-child(n+4){animation-delay:.08s}#ctl.enter>:nth-child(n+7){animation-delay:.16s}
 #ctl.enter>:nth-child(1),#ctl.enter>:nth-child(4),#ctl.enter>:nth-child(7){translate:0}
 #cn,#st{animation:none}#call.open #cn{animation:in .6s .15s backwards}#call.open #st{animation:in .6s .25s backwards}
-#call>.ring{position:absolute;left:50%;top:90px;width:150px;height:150px;margin:-75px;border-radius:50%;border:3px dotted var(--line);opacity:0;pointer-events:none}
+#call>.ring{position:absolute;left:50%;top:120px;width:150px;height:150px;margin:-75px;border-radius:50%;border:3px dotted var(--line);opacity:0;pointer-events:none}
 #call.ringing>.ring{animation:ring 2.4s ease-out infinite}
 #call>.ring+.ring{animation-delay:1.2s!important}
 @keyframes ring{0%{transform:scale(.4);opacity:.9}100%{transform:scale(2.4) rotate(90deg);opacity:0}}
 #call .cb.red i{animation:glow 1.8s infinite}
 @keyframes glow{0%{box-shadow:0 0 0 0 #d71921aa}100%{box-shadow:0 0 0 18px #d7192100}}
-/* dot-matrix digits: flicker on change, blinking colon */
 .nw{animation:flick .55s steps(1) backwards}
 @keyframes flick{0%{opacity:0}15%{opacity:1}30%{opacity:.1}45%{opacity:1}60%{opacity:.35}100%{opacity:1}}
 .bl{animation:cblink 1s steps(1) infinite}
 @keyframes cblink{50%{opacity:.15}}
-/* dot toggles */
-.tg{justify-content:space-between!important;padding:0 8px 0 18px}
+.tg{justify-content:space-between!important}
 .sw{width:46px;height:24px;border:1.5px solid var(--ink);border-radius:20px;position:relative;flex:none;transition:background .3s}
 .sw i{position:absolute;left:4px;top:3px;width:15px;height:15px;border-radius:50%;background:var(--ink);transition:transform .5s cubic-bezier(.2,1.7,.4,1),background .3s}
 .tg.chk .sw{background:var(--ink)}
 .tg.chk .sw i{transform:translateX(20px);background:var(--bg)}
-.tg .sw{animation:none}
-/* invalid input shake */
 .sh{animation:sh .4s}
 @keyframes sh{20%{transform:translateX(-8px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(3px)}}
-#view>.full,#view>input{animation:in .45s backwards}
-#view>.full:nth-of-type(2){animation-delay:.05s}#view>.full:nth-of-type(3){animation-delay:.1s}#view>.full:nth-of-type(4){animation-delay:.15s}
 #toast{position:absolute;left:50%;top:16px;z-index:12;max-width:86%;padding:10px 18px;border:1.5px dashed var(--ink);border-radius:30px;background:var(--bg);text-align:center;opacity:0;transform:translate(-50%,-20px);pointer-events:none;transition:opacity .3s,transform .45s cubic-bezier(.2,1.5,.4,1)}
 #toast.show{opacity:1;transform:translate(-50%,0)}
-.banner{text-align:left;padding:16px 18px;animation:in .45s backwards}
-.banner p{margin-bottom:12px;color:var(--mute)}
 </style></head><body>
 <div id="app">
 <main id="view"></main>
-<section id="sheet" aria-label="Клавиатура"><div id="num"></div><div class="pad" id="pad"></div>
-<div class="ctl"><button class="o" id="save">+ контакт</button><button class="o on" id="go">Вызов</button><button class="o" id="del" aria-label="Стереть">⌫</button></div></section>
-<nav><div class="seg"><i class="ind"></i><button data-t="recent">Недавние</button><button data-t="contacts">Контакты</button></div><button id="dots" aria-label="Клавиатура">⠿</button></nav>
+<section id="sheet" aria-label="Клавиатура"><i class="grab"></i><div id="num"></div><div class="pad" id="pad"></div>
+<div class="ctl"><button class="o sq" id="save" aria-label="Добавить контакт"></button><button class="o on" id="go"></button><button class="o sq" id="del" aria-label="Стереть"></button></div></section>
+<nav><div class="seg"><i class="ind"></i><button data-t="recent">Недавние</button><button data-t="contacts">Контакты</button></div><button id="dots" aria-label="Клавиатура"><svg viewBox="0 0 24 24" fill="currentColor"><circle cx="5" cy="5" r="2.2"/><circle cx="12" cy="5" r="2.2"/><circle cx="19" cy="5" r="2.2"/><circle cx="5" cy="12" r="2.2"/><circle cx="12" cy="12" r="2.2"/><circle cx="19" cy="12" r="2.2"/><circle cx="5" cy="19" r="2.2"/><circle cx="12" cy="19" r="2.2"/><circle cx="19" cy="19" r="2.2"/></svg></button></nav>
 <canvas id="fx"></canvas>
-<section id="call"><canvas id="orb"></canvas><span class="ring"></span><span class="ring"></span><div id="cn"></div><div class="sub" id="st"></div><div id="time"></div><div id="note" aria-live="polite"></div><div id="ctl"></div></section>
+<section id="call"><canvas id="orb"></canvas><span class="ring"></span><span class="ring"></span><div class="lbl" id="ctag"></div><div id="cav"></div><div id="cn"></div><div class="sub" id="st"></div><div id="time"></div><div id="note" aria-live="polite"></div><div id="ctl"></div></section>
 <div id="splash"></div>
 <div id="toast" role="status"></div>
 </div>
@@ -130,9 +157,11 @@ const save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 const P=(()=>{try{const C=window.Capacitor;if(!(C&&C.isNativePlatform&&C.isNativePlatform()))return null;return (C.Plugins&&C.Plugins.Dialer)||C.registerPlugin('Dialer')}catch(e){return null}})();
 let contacts=P?[]:load('ph-contacts',[['Алина','+79000000001'],['Бабушка','+79000000002'],['Данил','+79000000003'],['Мама','+79000000004'],['Папа','+79000000005']].map(a=>({name:a[0],num:a[1]})));
 let recent=P?[]:load('ph-recent',[{num:'+79000000004',time:'13:59',dur:'02:10'},{num:'+79000000005',time:'11:11',miss:1},{num:'+79000000003',time:'10.12',dur:'00:45'}]);
-let opt=load('ph-opt',{s:1,v:1}),tab='recent',missed=false,num='',ac,lastSeg=0,pend=null,pn='',pc,pt,real=false,isDef=!P,tt;
+let rd={fullScreen:true,battery:true,installs:true},upd=null,opt=load('ph-opt',{s:1,v:1}),tab='recent',missed=false,num='',ac,lastSeg=0,pend=null,pn='',pc,pt,real=false,isDef=!P,tt;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
 const norm=n=>String(n||'').replace(/\D/g,'').slice(-10);
+/* unique mirrored dot-matrix avatar from a seed */
+const ava=s=>{let h=7;for(const ch of String(s))h=(h*31+ch.charCodeAt(0))>>>0;let c='';for(let r=0;r<5;r++)for(let q=0;q<3;q++){h=(Math.imul(h,1664525)+1013904223)>>>0;const on=(h>>>16)&1;(q===2?[2]:[q,4-q]).forEach(cx=>{c+=`<circle cx="${cx*7+5}" cy="${r*7+5}" r="${on?3:1}" opacity="${on?1:.3}"/>`})}return `<svg viewBox="0 0 38 38" fill="currentColor" aria-hidden="true">${c}</svg>`};
 const who=n=>n?(contacts.find(c=>norm(n)&&norm(c.num)===norm(n))?.name||n):'Скрытый номер';
 const F={0:'0e11131519110e',1:'040c040404040e',2:'0e11010204081f',3:'1f02040201110e',4:'02060a121f0202',5:'1f101e0101110e',6:'0608101e11110e',7:'1f010204080808',8:'0e11110e11110e',9:'0e11110f01020c',':':'000c0c000c0c00','+':'0004041f040400','*':'0004150e150400','#':'0a0a1f0a1f0a0a'};
 /* dot-matrix text; chars that differ from `prev` flicker in, colon blinks */
@@ -166,21 +195,21 @@ function render(){
  document.querySelectorAll('[data-t]').forEach(b=>b.classList.toggle('on',b.dataset.t===tab));
  const ni=$('nav .ind');ni.style.transform=`translateX(${tab==='contacts'?100:0}%)`;ni.style.opacity=(tab==='recent'||tab==='contacts')?1:0;
  pend=null;
- let h=`<div class="top"><button class="o" data-a="search">Поиск</button><button class="o" data-a="set" aria-label="Настройки">⚙</button></div>`;
- const row=(c,i,title,sub,cls='')=>`<div class="row ${cls}" style="animation-delay:${Math.min(i,10)*45}ms"><span class="av">${esc([...title][0]==='+'?'#':[...title][0].toUpperCase())}</span><button class="m" data-call="${esc(c)}"><b>${esc(title)}</b><span class="sub">${esc(sub)}</span></button><button class="i" data-info="${esc(c)}" aria-label="Открыть номер">i</button></div>`;
+ let h=`<div class="top"><span class="lbl">Телефон</span><div class="acts"><button class="o sq" data-a="search" aria-label="Поиск">${icon('search',20)}</button><button class="o sq" data-a="set" aria-label="Настройки">${icon('gear',20)}</button></div></div>`;
+ const row=(c,i,title,sub,cls='',dir='')=>`<div class="row ${cls}" style="animation-delay:${Math.min(i,10)*45}ms"><span class="av">${ava(norm(c)||title)}</span><button class="m" data-call="${esc(c)}"><b>${esc(title)}</b><span class="sub">${dir?`<i class="dir">${dir}</i>`:''}${esc(sub)}</span></button><button class="i" data-info="${esc(c)}" aria-label="Открыть номер">i</button></div>`;
  if(tab==='recent'){
   const l=recent.filter(r=>!missed||r.miss),s0=lastSeg,s1=+missed;
   if(s0!==s1)pend=[s1];
-  h+=(P&&!isDef?`<div class="card banner"><p>Чтобы принимать входящие звонки, сделайте «Телефон» приложением для звонков по умолчанию.</p><button class="o on" data-a="role">Сделать основным</button></div>`:'')+`<h1>Недавние</h1><div id="clk">${clkHtml()}</div><br><div class="seg" id="rs"><i class="ind" style="transform:translateX(${s0*100}%)"></i><button data-a="all" class="${s0?'':'on'}">Все</button><button data-a="miss" class="${s0?'on':''}">Пропущенные</button></div>`;
+  h+=(P&&upd?`<div class="card banner"><p>Доступна новая версия приложения.</p><button class="o on" data-a="upd">Обновить</button></div>`:'')+(P&&!isDef?`<div class="card banner"><p>Чтобы принимать входящие звонки, сделайте «Телефон» приложением для звонков по умолчанию.</p><button class="o on" data-a="role">Сделать основным</button></div>`:'')+`<h1>Недавние</h1><div class="hero"><div id="clk">${clkHtml()}</div><div class="meta lbl"><span>${new Date().toLocaleDateString('ru',{weekday:'short',day:'numeric',month:'short'}).replace(/\./g,'').toUpperCase()}</span><span class="${recent.some(r=>r.miss)?'r':''}">● ${recent.filter(r=>r.miss).length} пропущ.</span></div></div><div class="seg" id="rs"><i class="ind" style="transform:translateX(${s0*100}%)"></i><button data-a="all" class="${s0?'':'on'}">Все</button><button data-a="miss" class="${s0?'on':''}">Пропущенные</button></div>`;
   lastSeg=s1;
-  h+=l.map((r,i)=>row(r.num,i,who(r.num),r.time+', '+(r.miss?'пропущен':r.dur||(r.rej?'отклонён':'без ответа')),r.miss?'miss':'')).join('')||`<div class="card">${dot('0',56)}<p>Здесь пока пусто</p></div>`;
+  h+=l.map((r,i)=>row(r.num,i,who(r.num),r.time+' · '+(r.miss?'пропущен':r.dur||(r.rej?'отклонён':'без ответа')),r.miss?'miss':'',r.miss?'↙':r.out?'↗':'↙')).join('')||`<div class="card">${dot('0',56)}<p class="lbl">Здесь пока пусто</p></div>`;
  }else if(tab==='contacts'){
-  h+=`<h1>Контакты</h1><div class="sub">Всего: ${contacts.length}</div>`;
-  let L='';[...contacts].sort((a,b)=>a.name.localeCompare(b.name,'ru')).forEach((c,i)=>{const f=c.name[0].toUpperCase();if(f!==L){L=f;h+=`<div class="sub" style="margin-top:14px">${esc(f)}</div>`}h+=row(c.num,i,c.name,c.num)});
+  h+=`<h1>Контакты</h1><div class="lbl">Всего · ${contacts.length}</div>`;
+  let L='';[...contacts].sort((a,b)=>a.name.localeCompare(b.name,'ru')).forEach((c,i)=>{const f=(c.name[0]||'#').toUpperCase();if(f!==L){L=f;h+=`<div class="sec">${esc(f)}</div>`}h+=row(c.num,i,c.name,c.num)});
  }else if(tab==='search'){
   h+=`<h1>Поиск</h1><input id="q" placeholder="Имя или номер"><div id="res"></div>`;
  }else if(tab==='set'){
-  h+=`<h1>Настройки</h1><div class="sub">${P?'Режим: настоящие звонки':'Режим: демо, звонки не настоящие'}</div><button class="o full tg ${opt.s?'chk':''}" data-a="s"><span>Звуки клавиш</span><span class="sw"><i></i></span></button><button class="o full tg ${opt.v?'chk':''}" data-a="v"><span>Вибрация</span><span class="sw"><i></i></span></button><button class="o full" data-a="theme">Сменить тему</button>${P?`<button class="o full tg ${isDef?'chk':''}" data-a="role"><span>Звонилка по умолчанию</span><span class="sw"><i></i></span></button>`:''}<button class="o full" data-a="in">Проверить входящий звонок (демо)</button>`;
+  h+=`<h1>Настройки</h1><div class="lbl">${P?'● Настоящие звонки':'○ Демо-режим, звонки не настоящие'}</div><div class="lbl grp">Отклик</div><button class="o full set tg ${opt.s?'chk':''}" data-a="s"><span>Звуки клавиш</span><span class="sw"><i></i></span></button><button class="o full set tg ${opt.v?'chk':''}" data-a="v"><span>Вибрация</span><span class="sw"><i></i></span></button><div class="lbl grp">Система</div>${P?rdRow('fullScreen','Звонок на заблокированном экране')+rdRow('battery','Работать в фоне без ограничений'):''}${P?`<button class="o full set tg ${isDef?'chk':''}" data-a="role"><span>Звонилка по умолчанию</span><span class="sw"><i></i></span></button>`:''}<button class="o full set" data-a="theme"><span>Сменить тему</span><span>→</span></button><button class="o full set" data-a="in"><span>Проверить входящий (демо)</span><span>↙</span></button>${P?`<div class="lbl grp">Обновления</div><button class="o full set tg ${opt.u!==0?'chk':''}" data-a="u"><span>Автообновление</span><span class="sw"><i></i></span></button><button class="o full set" data-a="chk"><span>${upd?'Есть новая версия — обновить':'Проверить обновление'}</span><span>↻</span></button>`:''}`;
  }else{
   h+=`<h1>Новый контакт</h1><input id="cname" placeholder="Имя"><input id="cnum" type="tel" placeholder="Номер" value="${esc(num)}"><button class="o on full" data-a="add">Сохранить контакт</button>`;
  }
@@ -189,7 +218,7 @@ function render(){
  const q=$('#q');if(q){q.oninput=()=>{const s=q.value.toLowerCase();$('#res').innerHTML=contacts.filter(c=>s&&(c.name+c.num).toLowerCase().includes(s)).map((c,i)=>row(c.num,i,c.name,c.num)).join('')};q.focus()}
 }
 const go=t=>{tab=t;$('#sheet').classList.remove('open');burst();render();view.scrollTop=0};
-const showNum=()=>{$('#num').innerHTML=dot(num,30,pn)||'<span class="sub">Введите номер</span>';pn=num};
+const showNum=()=>{$('#num').innerHTML=dot(num,36,pn)||'<span class="lbl">Введите номер</span>';pn=num};
 function press(k){
  if(num.length<16)num+=k;showNum();if(opt.v&&navigator.vibrate)navigator.vibrate(12);
  if(!opt.s)return;try{ac=ac||new AudioContext();ac.resume();const i='123456789*0#'.indexOf(k),G=ac.createGain();G.gain.value=.06;G.connect(ac.destination);
@@ -200,7 +229,7 @@ function press(k){
  let t,long;b.onpointerdown=()=>{long=0;if(k==='0')t=setTimeout(()=>{long=1;press('+')},500)};
  b.onpointerup=b.onpointerleave=()=>clearTimeout(t);b.onclick=()=>long||press(k);$('#pad').append(b);
 });
-let cur,state,t0,tm,orb,flags={},panel='';
+let cur,state,t0,tm,orb,flags={},panel='',dirOut=0;
 const o=$('#orb'),x=o.getContext('2d');
 /* call background: dot field + dotted equalizer (scanner while ringing) */
 function wave(t){
@@ -210,7 +239,7 @@ function wave(t){
  for(let i=8;i<W;i+=15)for(let j=8;j<H;j+=15){
   const a=Math.max(0,1-Math.hypot(i-A[0],j-A[1])/230),b=Math.max(0,1-Math.hypot(i-B[0],j-B[1])/210);
   x.fillStyle=b>a?'#d71921':ink;x.globalAlpha=.07+.38*Math.max(a,b);x.beginPath();x.arc(i,j,1+3.2*Math.max(a,b),0,7);x.fill()}
- const n=25,sp=13,cy=Math.max(176,H*.27),x0=W/2-(n-1)*sp/2;
+ const n=25,sp=13,cy=$('#time').getBoundingClientRect().bottom-app.getBoundingClientRect().top+52,x0=W/2-(n-1)*sp/2;
  for(let c=0;c<n;c++){
   let amp,head=0;
   if(state==='live'){
@@ -227,8 +256,8 @@ function wave(t){
  }
  orb=requestAnimationFrame(wave);
 }
-const IC={rec:'08282a7f2a0a08',mic:'5c3c5d5d3e0a1d',hold:'00363636363600',text:'3e415d415d413e',smart:'1c221c003e7f7f',more:'00004122140800',spk:'081a797d791a08',end:'003e7f63630000',keys:'002a002a002a00',call:'60703018081e0e',add:'0808087f080808',sms:'007f6355497f00'};
-const icon=n=>{let c='';for(let r=0;r<7;r++){const v=parseInt(IC[n].substr(r*2,2),16);for(let q=0;q<7;q++)if(v>>(6-q)&1)c+=`<circle cx="${q*5+2}" cy="${r*5+2}" r="2"/>`}return `<svg width="34" height="34" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">${c}</svg>`};
+const IC={rec:'08282a7f2a0a08',mic:'5c3c5d5d3e0a1d',hold:'00363636363600',text:'3e415d415d413e',smart:'1c221c003e7f7f',more:'00004122140800',spk:'081a797d791a08',end:'003e7f63630000',keys:'002a002a002a00',call:'60703018081e0e',add:'0808087f080808',sms:'007f6355497f00',search:'384444443a0100',gear:'082a1c771c2a08',back:'08183f7f3f1808'};
+const icon=(n,z=34)=>{let c='';for(let r=0;r<7;r++){const v=parseInt(IC[n].substr(r*2,2),16);for(let q=0;q<7;q++)if(v>>(6-q)&1)c+=`<circle cx="${q*5+2}" cy="${r*5+2}" r="2"/>`}return `<svg width="${z}" height="${z}" viewBox="0 0 34 34" fill="currentColor" aria-hidden="true">${c}</svg>`};
 const btn=(a,t,c='')=>`<button class="cb ${c} ${flags[a]?'act':''}" data-c="${a}"><i>${icon(a==='no'?'end':a==='yes'?'call':a)}</i>${t}</button>`;
 const clock=()=>{const s=(Date.now()-t0)/1000|0;return String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const nice=n=>n.replace(/^\+7(\d{3})(\d{3})(\d\d)(\d\d)$/,'+7 $1 $2-$3-$4');
@@ -245,11 +274,13 @@ function note(){
 function open(n,s,r){
  cur=n;state=s;real=!!r;flags={};panel='';num='';
  const name=who(n);$('#cn').textContent=name===n?nice(n):name;$('#time').innerHTML='';
- $('#st').textContent=s==='in'?'Входящий вызов'+(r?'':' (демо)'):name!==n?nice(n):n.startsWith('+7')?'Россия':'Вызов'+(r?'':' (демо)');
- controls();note();$('#call').classList.add('open','ringing');$('#ctl').classList.add('enter');setTimeout(()=>$('#ctl').classList.remove('enter'),900);cancelAnimationFrame(orb);orb=requestAnimationFrame(wave);
+ $('#st').textContent=name!==n?nice(n):n.startsWith('+7')?'Россия':'';
+ dirOut=s==='out'?1:0;$('#cav').innerHTML=ava(norm(n)||name);$('#ctag').textContent=(s==='in'?'Входящий вызов':'Исходящий вызов')+(r?'':' · демо');
+ controls();note();$('#call').classList.add('open','ringing');
+ requestAnimationFrame(()=>{const a=$('#cav').getBoundingClientRect(),b=app.getBoundingClientRect();document.querySelectorAll('#call>.ring').forEach(e=>e.style.top=(a.top+a.height/2-b.top)+'px')});$('#ctl').classList.add('enter');setTimeout(()=>$('#ctl').classList.remove('enter'),900);cancelAnimationFrame(orb);orb=requestAnimationFrame(wave);
  clearTimeout(tm);if(s==='out'){$('#time').textContent='Вызов…';if(!r)tm=setTimeout(live,3000)}
 }
-function live(ct){clearTimeout(tm);state='live';t0=ct>0?ct:Date.now();pt=undefined;$('#call').classList.remove('ringing');const f=()=>{const s=clock();$('#time').innerHTML='<span class="hd">HD</span>'+dot(s,22,pt);pt=s;tm=setTimeout(f,1000)};f()}
+function live(ct){clearTimeout(tm);state='live';$('#ctag').textContent='На связи';t0=ct>0?ct:Date.now();pt=undefined;$('#call').classList.remove('ringing');const f=()=>{const s=clock();$('#time').innerHTML='<span class="hd">HD</span>'+dot(s,22,pt);pt=s;tm=setTimeout(f,1000)};f()}
 function closeCall(){
  clearTimeout(tm);cancelAnimationFrame(orb);$('#call').classList.remove('open');
  state=null;real=false;num='';showNum();setTimeout(()=>{if(P)loadNative()},700);go('recent');
@@ -257,7 +288,7 @@ function closeCall(){
 function end(){
  if(real&&P){P.hangup().catch(()=>{});closeCall();return}
  clearTimeout(tm);cancelAnimationFrame(orb);$('#call').classList.remove('open');
- recent.unshift({num:cur,time:new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),dur:state==='live'?clock():'',miss:state==='in'?1:0});
+ recent.unshift({num:cur,time:new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}),dur:state==='live'?clock():'',miss:state==='in'?1:0,out:dirOut});
  recent=recent.slice(0,40);save('ph-recent',recent);num='';showNum();go('recent');
 }
 app.onclick=e=>{
@@ -277,6 +308,10 @@ app.onclick=e=>{
  if(a==='all'||a==='miss'){const nm=a==='miss';if(nm!==missed){lastSeg=+missed;missed=nm;burst();render()}}
  if(a==='s'||a==='v'){opt[a]=opt[a]?0:1;save('ph-opt',opt);b.classList.toggle('chk',!!opt[a]);if(a==='v'&&opt.v&&navigator.vibrate)navigator.vibrate(15)}
  if(a==='theme'){const r=document.documentElement;r.dataset.theme=getComputedStyle(r).colorScheme==='light'?'dark':'light';burst();setTimeout(bars,60)}
+ if(a==='u'){opt.u=opt.u===0?1:0;save('ph-opt',opt);b.classList.toggle('chk',opt.u!==0);if(opt.u!==0)checkUpd()}
+ if(a==='chk'){if(upd)doUpd();else checkUpd(true)}
+ if(a==='upd')doUpd();
+ if(a==='fix'&&P){if(rd[d.w])toast('Уже разрешено');else P.fixReady({what:d.w}).catch(()=>{})}
  if(a==='in')open(contacts[0]?.num||'+79000000000','in');
  if(a==='role'&&P)P.requestRole().catch(()=>toast('Не удалось открыть настройки'));
  if(a==='add'){const n=$('#cname').value.trim(),p=$('#cnum').value.replace(/[^\d+*#]/g,'');if(!n||!p){const f=$(n?'#cnum':'#cname');f.focus();f.classList.remove('sh');void f.offsetWidth;f.classList.add('sh');return}if(P){P.addContact({name:n,number:p}).then(loadNative).catch(()=>toast('Нет доступа к контактам'))}else{contacts.push({name:n,num:p});save('ph-contacts',contacts)}num='';showNum();go('contacts')}
@@ -285,7 +320,7 @@ $('#dots').onclick=()=>$('#sheet').classList.toggle('open');
 $('#save').onclick=()=>go('new');
 $('#go').onclick=()=>{if(num)startCall(num);else if(recent[0]){num=recent[0].num;showNum()}};
 $('#del').onclick=()=>{num=num.slice(0,-1);showNum()};
-$('#splash').innerHTML='<svg width="90" height="110" fill="currentColor">'+Array.from({length:20},(_,i)=>`<circle cx="${12+i%4*20}" cy="${12+(i/4|0)*20}" r="${i===19?14:7}" style="animation-delay:${i*45}ms"/>`).join('')+'</svg>';
+$('#splash').innerHTML='<svg width="90" height="110" fill="currentColor">'+Array.from({length:20},(_,i)=>`<circle cx="${12+i%4*20}" cy="${12+(i/4|0)*20}" r="${i===19?14:7}" style="animation-delay:${i*45}ms"/>`).join('')+'</svg><div class="lbl">Телефон</div>';
 function now(){return new Date().toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'})}
 setInterval(()=>{const c=$('#clk'),s=now();if(c&&s!==pc){c.innerHTML=dot(s,52,pc);pc=s}},1000);
 document.querySelectorAll('#pad button').forEach((b,i)=>b.style.setProperty('--i',i));
@@ -304,7 +339,30 @@ function startCall(n){
 }
 const fmtDate=ms=>{const d=new Date(ms),t=new Date();return d.toDateString()===t.toDateString()?d.toLocaleTimeString('ru',{hour:'2-digit',minute:'2-digit'}):d.toLocaleDateString('ru',{day:'2-digit',month:'2-digit'})};
 const fmtDur=s=>s>0?String(s/60|0).padStart(2,'0')+':'+String(s%60).padStart(2,'0'):'';
-const fmtLog=l=>({num:l.number,time:fmtDate(l.date),dur:fmtDur(l.duration),miss:l.type===3?1:0,rej:l.type===5||l.type===6});
+const fmtLog=l=>({num:l.number,time:fmtDate(l.date),dur:fmtDur(l.duration),miss:l.type===3?1:0,out:l.type===2,rej:l.type===5||l.type===6});
+const rdRow=(k,t)=>`<button class="o full set tg ${rd[k]?'chk':''}" data-a="fix" data-w="${k}"><span>${t}</span><span class="sw"><i></i></span></button>`;
+async function checkReady(){
+ if(!P)return;
+ try{rd=await P.getReady();if(tab==='set'&&!$('#call').classList.contains('open'))render()}catch(e){}
+}
+async function checkUpd(manual){
+ if(!P)return;
+ try{
+  const u=await P.checkUpdate();upd=u.available?u:null;
+  try{localStorage.setItem('ph-updchk',Date.now())}catch(e){}
+  if(manual)toast(upd?'Есть новая версия':'У вас последняя версия');
+  if(!$('#call').classList.contains('open')&&(tab==='recent'||tab==='set'))render();
+  if(upd&&opt.u!==0&&!manual&&!checkUpd.asked){checkUpd.asked=1;toast('Доступна новая версия')}
+ }catch(e){if(manual)toast('Не удалось проверить обновление')}
+}
+async function doUpd(){
+ if(!upd)return checkUpd(true);
+ try{
+  toast('Скачиваю…');
+  const r=await P.installUpdate({url:upd.url});
+  if(r&&r.needPermission){toast('Разрешите установку из этого приложения и нажмите ещё раз');P.fixReady({what:'installs'})}
+ }catch(e){toast('Не удалось скачать обновление')}
+}
 async function loadNative(){
  try{
   const [c,l]=await Promise.all([P.getContacts(),P.getCallLog({limit:60})]);
@@ -344,9 +402,12 @@ function nativeInit(){
  syncState();loadNative();
  P.requestAll().catch(()=>{});
  let k=0;const iv=setInterval(()=>{syncState();loadNative();if(++k>9)clearInterval(iv)},2000);
- const back=()=>{if(!document.hidden){syncState();loadNative()}};
+ checkReady();
+ try{if(opt.u!==0&&Date.now()-(+localStorage.getItem('ph-updchk')||0)>6*3600e3)setTimeout(checkUpd,3000)}catch(e){}
+ const back=()=>{if(!document.hidden){syncState();loadNative();checkReady()}};
  document.addEventListener('visibilitychange',back);window.addEventListener('focus',back);
 }
+$('#go').innerHTML=icon('call',20)+'Вызов';$('#save').innerHTML=icon('add',22);$('#del').innerHTML=icon('back',22);
 nativeInit();
 showNum();render();
 </script></body></html>

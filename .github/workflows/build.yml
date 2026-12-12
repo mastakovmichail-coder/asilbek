@@ -34,6 +34,15 @@ jobs:
           sed -i 's/minSdkVersion = [0-9]*/minSdkVersion = 26/' android/variables.gradle
           npx cap sync android
 
+      - name: Fixed signing key and version
+        run: |
+          mkdir -p ~/.android
+          cp native/debug.keystore ~/.android/debug.keystore
+          sed -i "s/versionCode [0-9]*/versionCode ${{ github.run_number }}/" android/app/build.gradle
+          sed -i "s/versionName \"[^\"]*\"/versionName \"build-${{ github.run_number }}\"/" android/app/build.gradle
+          mkdir -p android/app/src/main/assets
+          echo "${{ github.repository }}" > android/app/src/main/assets/repo.txt
+
       - name: Build debug APK
         working-directory: android
         run: |

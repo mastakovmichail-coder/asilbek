@@ -29,6 +29,18 @@ import com.getcapacitor.PluginCall;
 import com.getcapacitor.PluginMethod;
 import com.getcapacitor.annotation.ActivityCallback;
 import com.getcapacitor.annotation.CapacitorPlugin;
+import android.app.NotificationManager;
+import android.content.pm.PackageInfo;
+import android.os.PowerManager;
+import android.provider.Settings;
+import androidx.core.content.FileProvider;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import org.json.JSONArray;
+import org.json.JSONObject;
 import java.util.ArrayList;
 import java.util.HashSet;
 
@@ -299,5 +311,136 @@ public class DialerPlugin extends Plugin {
             ic.setAppearanceLightNavigationBars(light);
         });
         call.resolve();
+    }
+
+    /* ---- screen-off calls: what the system still needs to allow ---- */
+
+    @PluginMethod
+    public void getReady(PluginCall call) {
+        Context c = getContext();
+        JSObject r = new JSObject();
+        boolean fsi = true;
+        if (Build.VERSION.SDK_INT >= 34) {
+            NotificationManager nm = c.getSystemService(NotificationManager.class);
+            fsi = nm.canUseFullScreenIntent();
+        }
+        PowerManager pm = c.getSystemService(PowerManager.class);
+        r.put("fullScreen", fsi);
+        r.put("battery", pm.isIgnoringBatteryOptimizations(c.getPackageName()));
+        r.put("installs", Build.VERSION.SDK_INT < 26 || c.getPackageManager().canRequestPackageInstalls());
+        call.resolve(r);
+    }
+
+    @PluginMethod
+    public void fixReady(PluginCall call) {
+        Context c = getContext();
+        String what = call.getString("what", "");
+        try {
+            Intent i;
+            if ("fullScreen".equals(what) && Build.VERSION.SDK_INT >= 34) {
+                i = new Intent(Settings.ACTION_MANAGE_APP_USE_FULL_SCREEN_INTENT, Uri.parse("package:" + c.getPackageName()));
+            } else if ("battery".equals(what)) {
+                i = new Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:" + c.getPackageName()));
+            } else {
+                i = new Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:" + c.getPackageName()));
+            }
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            c.startActivity(i);
+        } catch (Exception e) {
+            try {
+                c.startActivity(new Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,
+                        Uri.parse("package:" + c.getPackageName())).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
+            } catch (Exception ignored) { }
+        }
+        call.resolve();
+    }
+
+    /* ---- self-update from the GitHub release this APK was built in ---- */
+
+    private String repo() throws Exception {
+        try (InputStream in = getContext().getAssets().open("repo.txt")) {
+            java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+            byte[] b = new byte[256];
+            int n;
+            while ((n = in.read(b)) > 0) o.write(b, 0, n);
+            return o.toString("UTF-8").trim();
+        }
+    }
+
+    private static String readAll(InputStream in) throws Exception {
+        java.io.ByteArrayOutputStream o = new java.io.ByteArrayOutputStream();
+        byte[] b = new byte[8192];
+        int n;
+        while ((n = in.read(b)) > 0) o.write(b, 0, n);
+        return o.toString("UTF-8");
+    }
+
+    @PluginMethod
+    public void checkUpdate(final PluginCall call) {
+        new Thread(() -> {
+            try {
+                HttpURLConnection c = (HttpURLConnection) new URL(
+                        "https://api.github.com/repos/" + repo() + "/releases/latest").openConnection();
+                c.setRequestProperty("Accept", "application/vnd.github+json");
+                c.setConnectTimeout(10000);
+                c.setReadTimeout(15000);
+                int code = c.getResponseCode();
+                if (code != 200) {
+                    call.reject("GitHub ответил " + code);
+                    return;
+                }
+                JSONObject j = new JSONObject(readAll(c.getInputStream()));
+                long latest = Long.parseLong(j.getString("tag_name").replaceAll("\\D", ""));
+                String url = null;
+                JSONArray as = j.getJSONArray("assets");
+                for (int k = 0; k < as.length(); k++) {
+                    JSONObject a = as.getJSONObject(k);
+                    if (a.getString("name").endsWith(".apk")) url = a.getString("browser_download_url");
+                }
+                PackageInfo pi = getContext().getPackageManager().getPackageInfo(getContext().getPackageName(), 0);
+                long cur = Build.VERSION.SDK_INT >= 28 ? pi.getLongVersionCode() : pi.versionCode;
+                JSObject o = new JSObject();
+                o.put("current", cur);
+                o.put("latest", latest);
+                o.put("available", url != null && latest > cur);
+                o.put("url", url == null ? "" : url);
+                call.resolve(o);
+            } catch (Exception e) {
+                call.reject(String.valueOf(e.getMessage()));
+            }
+        }).start();
+    }
+
+    @PluginMethod
+    public void installUpdate(final PluginCall call) {
+        final String url = call.getString("url", "");
+        final Context c = getContext();
+        if (Build.VERSION.SDK_INT >= 26 && !c.getPackageManager().canRequestPackageInstalls()) {
+            JSObject r = new JSObject();
+            r.put("needPermission", true);
+            call.resolve(r);
+            return;
+        }
+        new Thread(() -> {
+            try {
+                File f = new File(c.getCacheDir(), "update.apk");
+                HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+                h.setConnectTimeout(15000);
+                h.setReadTimeout(30000);
+                try (InputStream in = h.getInputStream(); FileOutputStream out = new FileOutputStream(f)) {
+                    byte[] b = new byte[65536];
+                    int n;
+                    while ((n = in.read(b)) > 0) out.write(b, 0, n);
+                }
+                Uri u = FileProvider.getUriForFile(c, c.getPackageName() + ".fileprovider", f);
+                Intent i = new Intent(Intent.ACTION_VIEW)
+                        .setDataAndType(u, "application/vnd.android.package-archive")
+                        .addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION | Intent.FLAG_ACTIVITY_NEW_TASK);
+                c.startActivity(i);
+                call.resolve();
+            } catch (Exception e) {
+                call.reject(String.valueOf(e.getMessage()));
+            }
+        }).start();
     }
 }
