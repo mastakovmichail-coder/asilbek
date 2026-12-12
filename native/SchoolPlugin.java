@@ -16,11 +16,10 @@ import java.util.List;
 @CapacitorPlugin(name = "School")
 public class SchoolPlugin extends Plugin {
 
-    /** Opens the school site in a full-screen window; resolves with the pages the user saved. */
+    /** Opens the school site for logging in. Resolves {loggedIn, url} when the window closes. */
     @PluginMethod
     public void open(PluginCall call) {
         String url = call.getString("url", "https://dnevnik.edu35.ru");
-        SchoolActivity.pages.clear();
         Intent i = new Intent(getContext(), SchoolActivity.class).putExtra("url", url);
         startActivityForResult(call, i, "openResult");
     }
@@ -28,22 +27,20 @@ public class SchoolPlugin extends Plugin {
     @ActivityCallback
     private void openResult(PluginCall call, ActivityResult result) {
         if (call == null) return;
-        JSArray arr = new JSArray();
-        for (String[] p : SchoolActivity.pages) {
-            JSObject o = new JSObject();
-            o.put("url", p[0]);
-            o.put("text", p[1]);
-            arr.put(o);
-        }
         JSObject res = new JSObject();
-        res.put("pages", arr);
+        res.put("loggedIn", SchoolActivity.loggedIn);
+        res.put("url", SchoolActivity.landing);
         call.resolve(res);
     }
 
-    /** Silently loads saved pages (with the saved login cookies) and returns their text. */
+    /**
+     * Silently loads the given pages (using the saved login cookies) and returns their text.
+     * With discover=true it also follows the links that look like diary / schedule / grades pages.
+     */
     @PluginMethod
     public void fetchMany(final PluginCall call) {
         JSArray urls = call.getArray("urls");
+        final boolean discover = Boolean.TRUE.equals(call.getBoolean("discover", false));
         final List<String> list = new ArrayList<>();
         if (urls != null) {
             for (int i = 0; i < urls.length(); i++) {
@@ -53,6 +50,6 @@ public class SchoolPlugin extends Plugin {
             }
         }
         final Activity a = getActivity();
-        a.runOnUiThread(() -> new PageFetcher(a, list, call).next());
+        a.runOnUiThread(() -> new PageFetcher(a, list, call, discover).next());
     }
 }

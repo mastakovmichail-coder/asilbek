@@ -223,7 +223,7 @@ app.addEventListener('pointerdown',e=>{const r=app.getBoundingClientRect();lp=[e
 /* ---------- state ---------- */
 let tab='today',sel=(()=>{const t=midnight();return wd(t)===6?addD(t,1):t})(),hwDone=0,pc=nowS(),armed=0;
 const TABS=['today','lessons','hw','grades'];
-const np=()=>((D.school&&D.school.pages)||[]).length;let syncing=0;
+const np=()=>(D.school&&D.school.base)?1:0;let syncing=0;
 const hdr=()=>`<div class="top"><span class="lbl">Дневник</span><div class="acts">${SCH&&np()?`<button class="o sq${syncing?' spin':''}" data-act="sync" aria-label="Обновить">↻</button>`:''}<button class="o sq" data-act="tab" data-t="set" aria-label="Настройки">${icon('gear',20)}</button></div></div>`;
 const dotsHtml=f=>Array.from({length:24},(_,i)=>`<i class="${i<f-1?'f':i===f-1?'f h':''}" style="animation-delay:${i*18}ms"></i>`).join('');
 function heroStatus(){
@@ -286,7 +286,7 @@ function viewGrades(){
  return h;
 }
 function viewSet(){
- return hdr()+`<h1>Настройки</h1><div class="lbl">● Данные хранятся на этом устройстве</div><div class="lbl grp">Вид</div><button class="o set" data-act="theme"><span>Сменить тему</span><span>→</span></button><div class="lbl grp">Школьный дневник</div><button class="o set" data-act="school"><span>${SCH?(np()?'Войти заново на сайте школы':'Подключить сайт школы'):'Открыть dnevnik.edu35.ru'}</span><span>→</span></button>${SCH&&np()?`<button class="o set" data-act="sync"><span>Обновить сейчас</span><span>↻</span></button>`:''}<button class="o set" data-act="school-paste"><span>Импорт из текста страницы</span><span>↓</span></button><div class="sub" style="margin:8px 4px 0">${D.school&&D.school.last?'Последний импорт: '+new Date(D.school.last).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Вход выполняется на официальном сайте. Логин и пароль приложение не видит.'}</div>${SCH&&np()?`<button class="o set" data-act="forget"><span>Забыть запомненные страницы (${np()})</span><span>×</span></button>`:''}<div class="lbl grp">Данные</div><button class="o set" data-act="export"><span>Скопировать данные (JSON)</span><span>→</span></button><button class="o set" data-act="demo"><span>${armed===1?'Нажмите ещё раз':'Сбросить на демо-данные'}</span><span>↻</span></button><button class="o set" data-act="wipe"><span>${armed===2?'Нажмите ещё раз':'Удалить все данные'}</span><span>×</span></button>`;
+ return hdr()+`<h1>Настройки</h1><div class="lbl">● Данные хранятся на этом устройстве</div><div class="lbl grp">Вид</div><button class="o set" data-act="theme"><span>Сменить тему</span><span>→</span></button><div class="lbl grp">Школьный дневник</div><button class="o set" data-act="school"><span>${SCH?(np()?'Войти заново на сайте школы':'Подключить сайт школы'):'Открыть dnevnik.edu35.ru'}</span><span>→</span></button>${SCH&&np()?`<button class="o set" data-act="sync"><span>Обновить сейчас</span><span>↻</span></button>`:''}<button class="o set" data-act="school-paste"><span>Импорт из текста страницы</span><span>↓</span></button><div class="sub" style="margin:8px 4px 0">${D.school&&D.school.last?'Последний импорт: '+new Date(D.school.last).toLocaleString('ru',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):'Вход выполняется на официальном сайте. Логин и пароль приложение не видит.'}</div>${SCH&&np()?`<button class="o set" data-act="forget"><span>Отключить сайт школы</span><span>×</span></button>`:''}<div class="lbl grp">Данные</div><button class="o set" data-act="export"><span>Скопировать данные (JSON)</span><span>→</span></button><button class="o set" data-act="demo"><span>${armed===1?'Нажмите ещё раз':'Сбросить на демо-данные'}</span><span>↻</span></button><button class="o set" data-act="wipe"><span>${armed===2?'Нажмите ещё раз':'Удалить все данные'}</span><span>×</span></button>`;
 }
 function render(){
  const i=TABS.indexOf(tab),ni=$('nav .ind');ni.style.transform=`translateX(${Math.max(i,0)*100}%)`;ni.style.opacity=i<0?0:1;
@@ -406,7 +406,7 @@ function parseSchool(text){
   const gs=rest.filter(c=>/^[2-5]$/.test(c)).map(Number);if(!gs.length)continue;
   gs.forEach((v,j)=>{out.grades.push({subj,val:v,date:ymd(addD(midnight(),-(gs.length-1-j))),note:'Импорт'});out.undated++});
  }
- const seenL=new Set();
+ const cand=[],today=midnight(),old=ymd(addD(today,-14));
  recs.forEach(r=>{
   let subj=null,room='',hw='',grade=null;
   for(const c of r.cells.slice(0,10).filter(c=>!TEACH.test(c))){
@@ -418,20 +418,34 @@ function parseSchool(text){
   }
   if(!subj)return;
   if(r.day==null||r.day>5){out.unplaced++;return}
-  const k=r.day+'|'+r.start+'|'+subj.toLowerCase();
-  if(!seenL.has(k)){seenL.add(k);out.lessons.push({day:r.day,start:r.start,end:r.end,subj,room})}
-  const base=r.date||addD(midnight(),(r.day-wd(midnight())+7)%7);
-  if(hw)out.hw.push({subj,text:hw,due:ymd(nextSchool(base)),done:false});
-  if(grade!==null)out.grades.push({subj,val:grade,date:r.date?ymd(r.date):ymd(midnight()),note:'Урок '+r.start});
+  cand.push({day:r.day,start:r.start,end:r.end,subj,room,date:r.date?ymd(r.date):''});
+  const due=ymd(nextSchool(r.date||addD(today,(r.day-wd(today)+7)%7)));
+  if(hw&&due>=old)out.hw.push({subj,text:hw,due,done:due<ymd(today)});
+  if(grade!==null)out.grades.push({subj,val:grade,date:r.date?ymd(r.date):ymd(today),note:'Урок '+r.start});
  });
+ for(let d=0;d<6;d++){
+  const it=cand.filter(x=>x.day===d),ds=[...new Set(it.map(x=>x.date).filter(Boolean))].sort((a,b)=>Math.abs(pd(a)-today)-Math.abs(pd(b)-today)),seen=new Set();
+  (ds.length?it.filter(x=>!x.date||x.date===ds[0]):it).forEach(x=>{const k=x.start+'|'+x.subj.toLowerCase();if(!seen.has(k)){seen.add(k);out.lessons.push({day:x.day,start:x.start,end:x.end,subj:x.subj,room:x.room})}});
+ }
+ out.lessons.sort((a,b)=>a.day-b.day||mins(a.start)-mins(b.start));
+ const uq=(a,k)=>{const z=new Set();return a.filter(x=>{const c=k(x);if(z.has(c))return false;z.add(c);return true})};
+ out.hw=uq(out.hw,h=>h.subj.toLowerCase()+'|'+h.text+'|'+h.due).sort((a,b)=>a.due<b.due?-1:1);
+ out.grades=uq(out.grades,g=>g.subj.toLowerCase()+'|'+g.val+'|'+g.date+'|'+g.note).sort((a,b)=>a.date<b.date?-1:1);
  return out;
 }
 function applyImport(res,replace){
  if(replace){if(res.lessons.length)D.lessons=[];if(res.hw.length)D.hw=[];if(res.grades.length)D.grades=[]}
- const L=new Set(D.lessons.map(l=>`${l.day}|${l.start}|${l.subj.toLowerCase()}`)),H=new Set(D.hw.map(h=>`${h.subj.toLowerCase()}|${h.text}|${h.due}`)),G=new Set(D.grades.map(g=>`${g.subj.toLowerCase()}|${g.val}|${g.date}`)),n=[0,0,0];
- res.lessons.forEach(l=>{const k=`${l.day}|${l.start}|${l.subj.toLowerCase()}`;if(!L.has(k)){L.add(k);D.lessons.push({id:uid(),...l});n[0]++}});
- res.hw.forEach(h=>{const k=`${h.subj.toLowerCase()}|${h.text}|${h.due}`;if(!H.has(k)){H.add(k);D.hw.push({id:uid(),...h});n[1]++}});
- res.grades.forEach(g=>{const k=`${g.subj.toLowerCase()}|${g.val}|${g.date}`;if(!G.has(k)){G.add(k);D.grades.push({id:uid(),...g});n[2]++}});
+ const n=[0,0,0],lk=l=>`${l.day}|${l.start}|${l.subj.toLowerCase()}`,hk=h=>`${h.subj.toLowerCase()}|${h.text}|${h.due}`;
+ const days=new Set(res.lessons.map(l=>l.day)),oldL=new Set(D.lessons.filter(l=>days.has(l.day)).map(lk));
+ D.lessons=D.lessons.filter(l=>!days.has(l.day));
+ res.lessons.forEach(l=>{D.lessons.push({id:uid(),...l});if(!oldL.has(lk(l)))n[0]++});
+ if(res.hw.length||res.lessons.length){
+  const prev=new Map(D.hw.filter(h=>h.src==='school').map(h=>[hk(h),h.done]));
+  D.hw=D.hw.filter(h=>h.src!=='school');
+  res.hw.forEach(h=>{const k=hk(h);D.hw.push({id:uid(),...h,done:prev.has(k)?prev.get(k):h.done,src:'school'});if(!prev.has(k))n[1]++});
+ }
+ const G=new Set(D.grades.map(g=>`${g.subj.toLowerCase()}|${g.val}|${g.date}`));
+ res.grades.forEach(g=>{const k=`${g.subj.toLowerCase()}|${g.val}|${g.date}`;if(!G.has(k)){G.add(k);D.grades.push({id:uid(),...g,src:'school'});n[2]++}});
  D.school=Object.assign(D.school||{},{last:Date.now(),need:false});D.demo=false;wr();return n;
 }
 let pend=null;
@@ -445,17 +459,18 @@ function previewSheet(){
  const warn=[r.undated?'У части оценок на странице нет дат: поставил ближайшие дни.':'',r.unplaced?`Уроков без дня недели пропущено: ${r.unplaced}.`:'',n[1]?'Срок заданий поставил на ближайший учебный день после урока.':''].filter(Boolean).join('<br>');
  openSheet(`<h2 class="sh">Нашёл</h2><div class="stats" style="grid-template-columns:repeat(3,1fr)">${[['Уроков',n[0]],['Заданий',n[1]],['Оценок',n[2]]].map(([l,v])=>`<div class="stat" style="min-height:90px;padding:12px"><span class="lbl">${l}</span>${dot(String(v),28)}</div>`).join('')}</div>${warn?`<div class="goal">${warn}</div>`:''}${n[0]?`<div class="lbl grp">Уроки</div>${sm(r.lessons,l=>`${DAYS[l.day]} ${l.start} · ${l.subj}${l.room?' · '+roomTxt(l.room):''}`)}`:''}${n[1]?`<div class="lbl grp">Задания</div>${sm(r.hw,h=>`${h.subj}: ${h.text}`)}`:''}${n[2]?`<div class="lbl grp">Оценки</div>${sm(r.grades,g=>`${g.subj}: ${g.val}`)}`:''}<div class="lbl grp">Как добавить</div><div class="pick" id="f-mode"><button data-act="pick" data-v="0" class="${D.demo?'':'on'}">Добавить</button><button data-act="pick" data-v="1" class="${D.demo?'on':''}">Заменить</button></div><div class="ctl2"><button class="o on" data-act="do-import">Импортировать</button><button class="o" data-act="school-paste">Назад</button></div>`);
 }
-async function syncSchool(manual){
- const pg=(D.school&&D.school.pages)||[];
- if(!SCH||!pg.length||syncing){if(manual&&!syncing)toast(SCH?'Сначала подключите сайт школы':'Автообновление работает в приложении');return}
+async function syncSchool(manual,first){
+ const base=D.school&&D.school.base;
+ if(!SCH||!base||syncing){if(manual&&!syncing)toast(SCH?'Сначала подключите сайт школы':'Автообновление работает в приложении');return}
  syncing=1;if(tab==='today'||tab==='set')render();
  try{
-  const r=await SCH.fetchMany({urls:pg}),rs=(r&&r.results)||r||[],ok=rs.filter(x=>x&&x.ok&&x.text);
-  if(rs.some(x=>x&&x.login)||!ok.length){D.school.need=true;wr();toast('Нужно войти заново')}
+  const r=await SCH.fetchMany({urls:[base],discover:true}),rs=(r&&r.results)||r||[],ok=rs.filter(x=>x&&x.ok&&x.text);
+  if(!ok.length){const lg=rs.some(x=>x&&x.login);if(lg){D.school.need=true;wr()}toast(lg?'Нужно войти заново':'Страницы сайта не открылись')}
   else{
    const res=parseSchool(ok.map(x=>x.text).join('\n'));
-   if(!res.lessons.length&&!res.hw.length&&!res.grades.length){if(manual)toast('На сохранённых страницах нет данных')}
-   else{const n=applyImport(res,D.demo);toast(manual||n[0]+n[1]+n[2]?`Обновлено: +${n[0]+n[1]+n[2]}`:'Без изменений')}
+   if(!res.lessons.length&&!res.hw.length&&!res.grades.length){toast('На сайте не нашёл расписания и оценок');if(first){pend=res;previewSheet()}}
+   else if(first||D.demo){pend=res;D.school.need=false;previewSheet()}
+   else{const n=applyImport(res,false);toast(manual||n[0]+n[1]+n[2]?`Обновлено: уроков ${n[0]}, заданий ${n[1]}, оценок ${n[2]}`:'Без изменений')}
   }
   D.school.checked=Date.now();wr();
  }catch(e){toast('Не удалось обновить')}
@@ -463,16 +478,14 @@ async function syncSchool(manual){
 }
 Object.assign(A,{
  sync(){syncSchool(true)},
- forget(){D.school=Object.assign(D.school||{},{pages:[]});wr();render();toast('Страницы забыты')},
+ forget(){D.school=Object.assign(D.school||{},{base:''});wr();render();toast('Сайт школы отключён')},
  'school-paste'(){pasteSheet()},
  school(){
   if(SCH){
-   const first=((D.school&&D.school.pages)||[])[0]||SITE;
-   SCH.open({url:first}).then(r=>{
-    const pg=(r&&r.pages)||(r&&r.text?[{url:first,text:r.text}]:[]);
-    if(!pg.length){toast('Страница не считана');return}
-    D.school=Object.assign(D.school||{},{pages:[...new Set([...(((D.school||{}).pages)||[]),...pg.map(x=>x.url)])].slice(0,6),need:false});wr();
-    pend=parseSchool(pg.map(x=>x.text).join('\n'));previewSheet();
+   const base=(D.school&&D.school.base)||SITE;
+   SCH.open({url:base}).then(r=>{
+    if(!r||!r.loggedIn){toast('Вход не завершён');return}
+    D.school=Object.assign(D.school||{},{base:r.url||base,need:false});wr();syncSchool(true,true);
    }).catch(()=>toast('Окно закрыто'));return;
   }
   try{window.open(SITE,'_blank')}catch(e){}pasteSheet();
