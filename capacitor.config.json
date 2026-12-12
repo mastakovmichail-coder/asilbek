@@ -1,0 +1,8 @@
+{
+  "appId": "com.dnevnik.app",
+  "appName": "Дневник",
+  "webDir": "www",
+  "android": {
+    "backgroundColor": "#000000"
+  }
+}
